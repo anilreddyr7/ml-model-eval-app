@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML Eval Platform — Complete System Flow</title>
+<style>
+  body {
+    margin: 0;
+    padding: 24px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #ffffff;
+    color: #2C2C2A;
+  }
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #d4d4d4; }
+    .section-bg { fill: #1e1e1e; stroke: #444; }
+    .box-teal rect { fill: #085041; stroke: #5DCAA5; }
+    .box-teal .title { fill: #9FE1CB; }
+    .box-teal .sub { fill: #5DCAA5; }
+    .box-coral rect { fill: #712B13; stroke: #F0997B; }
+    .box-coral .title { fill: #F5C4B3; }
+    .box-coral .sub { fill: #F0997B; }
+    .box-gray rect { fill: #444441; stroke: #B4B2A9; }
+    .box-gray .title { fill: #D3D1C7; }
+    .box-gray .sub { fill: #B4B2A9; }
+    .box-purple rect { fill: #3C3489; stroke: #AFA9EC; }
+    .box-purple .title { fill: #CECBF6; }
+    .box-purple .sub { fill: #AFA9EC; }
+    .arr line, .arr path { stroke: #888; }
+    .flow-label { fill: #7FB8E8; }
+    .tech-label { fill: #999; }
+    .section-title { fill: #aaa; }
+    .legend-line { stroke: #888; }
+  }
+  h1 { font-size: 20px; font-weight: 500; margin: 0 0 4px; }
+  .subtitle { font-size: 14px; color: #888; margin: 0 0 24px; }
+  .diagram-container { max-width: 720px; margin: 0 auto; }
+  svg { display: block; width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<div class="diagram-container">
+<h1>ML evaluation platform — complete system flow</h1>
+<p class="subtitle">All components, connections, and technical details at each step</p>
+
+<svg viewBox="0 0 680 2200" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+</defs>
+
+<style>
+  .section-bg { fill: #f8f7f4; stroke: #d3d1c7; stroke-dasharray: 6 4; rx: 16; }
+  .section-title { font: 500 12px sans-serif; fill: #888780; letter-spacing: 0.5px; }
+  .title { font: 500 13px sans-serif; }
+  .sub { font: 400 11px sans-serif; }
+  .flow-label { font: 500 11px sans-serif; fill: #185FA5; }
+  .tech-label { font: 400 10px monospace; fill: #888780; }
+
+  .box-teal rect { fill: #E1F5EE; stroke: #0F6E56; stroke-width: 0.5; }
+  .box-teal .title { fill: #085041; }
+  .box-teal .sub { fill: #0F6E56; }
+
+  .box-coral rect { fill: #FAECE7; stroke: #993C1D; stroke-width: 0.5; }
+  .box-coral .title { fill: #712B13; }
+  .box-coral .sub { fill: #993C1D; }
+
+  .box-gray rect { fill: #F1EFE8; stroke: #5F5E5A; stroke-width: 0.5; }
+  .box-gray .title { fill: #444441; }
+  .box-gray .sub { fill: #5F5E5A; }
+
+  .box-purple rect { fill: #EEEDFE; stroke: #534AB7; stroke-width: 0.5; }
+  .box-purple .title { fill: #3C3489; }
+  .box-purple .sub { fill: #534AB7; }
+
+  .arr line, .arr path { stroke: #5F5E5A; stroke-width: 0.5; fill: none; }
+</style>
+
+<!-- ═══════ LEGEND ═══════ -->
+<g transform="translate(40, 16)">
+  <rect class="section-bg" x="0" y="0" width="600" height="34" rx="8"/>
+  <rect x="16" y="10" width="14" height="14" rx="3" fill="#FAECE7" stroke="#993C1D" stroke-width="0.5"/>
+  <text class="sub" x="36" y="21" fill="#712B13">Custom per use case</text>
+  <rect x="170" y="10" width="14" height="14" rx="3" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+  <text class="sub" x="190" y="21" fill="#085041">Shared platform</text>
+  <rect x="310" y="10" width="14" height="14" rx="3" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.5"/>
+  <text class="sub" x="330" y="21" fill="#444441">External / infra</text>
+  <rect x="440" y="10" width="14" height="14" rx="3" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.5"/>
+  <text class="sub" x="460" y="21" fill="#3C3489">Frontend</text>
+</g>
+
+<!-- ═══════ SECTION 1: DATA PREPARATION ═══════ -->
+<rect class="section-bg" x="30" y="68" width="620" height="300" stroke-width="0.5"/>
+<text class="section-title" x="50" y="92">1. DATA PREPARATION (custom per use case)</text>
+
+<g class="box-gray">
+  <rect x="220" y="108" width="240" height="44" rx="8"/>
+  <text class="title" x="340" y="124" text-anchor="middle" dominant-baseline="central">Data lake</text>
+  <text class="sub" x="340" y="142" text-anchor="middle" dominant-baseline="central">S3, other AWS account</text>
+</g>
+
+<text class="tech-label" x="475" y="126">Cross-account STS AssumeRole</text>
+<text class="tech-label" x="475" y="138">S3 GetObject / Glue catalog</text>
+
+<g class="box-gray">
+  <rect x="50" y="174" width="140" height="36" rx="8"/>
+  <text class="title" x="120" y="192" text-anchor="middle" dominant-baseline="central">EventBridge</text>
+</g>
+<text class="tech-label" x="50" y="222">cron per use case</text>
+<text class="tech-label" x="50" y="234">→ Glue StartJobRun</text>
+
+<g class="arr"><line x1="190" y1="192" x2="270" y2="192" marker-end="url(#arrow)"/></g>
+<g class="arr"><line x1="340" y1="152" x2="340" y2="172" marker-end="url(#arrow)"/></g>
+
+<g class="box-coral">
+  <rect x="270" y="172" width="140" height="56" rx="8"/>
+  <text class="title" x="340" y="192" text-anchor="middle" dominant-baseline="central">Glue ETL job</text>
+  <text class="sub" x="340" y="210" text-anchor="middle" dominant-baseline="central">Per use case</text>
+</g>
+
+<text class="tech-label" x="424" y="192">Joins N tables, transforms</text>
+<text class="tech-label" x="424" y="204">Builds annotation-ready records</text>
+<text class="tech-label" x="424" y="216">Applies sampling rate</text>
+
+<g class="arr"><path d="M310,228 L310,252 L200,252 L200,278" marker-end="url(#arrow)"/></g>
+<g class="arr"><path d="M370,228 L370,252 L500,252 L500,278" marker-end="url(#arrow)"/></g>
+
+<text class="flow-label" x="200" y="268" text-anchor="middle">writes</text>
+<text class="flow-label" x="500" y="268" text-anchor="middle">emits</text>
+
+<g class="box-teal">
+  <rect x="80" y="278" width="240" height="56" rx="8"/>
+  <text class="title" x="200" y="298" text-anchor="middle" dominant-baseline="central">Postgres: samples</text>
+  <text class="sub" x="200" y="318" text-anchor="middle" dominant-baseline="central">payload JSONB = full record</text>
+</g>
+
+<text class="tech-label" x="80" y="348">INSERT INTO samples</text>
+<text class="tech-label" x="80" y="360">(use_case_id, source_record_id, payload JSONB)</text>
+
+<g class="box-gray">
+  <rect x="400" y="278" width="210" height="44" rx="8"/>
+  <text class="title" x="505" y="300" text-anchor="middle" dominant-baseline="central">SQS labeling queue</text>
+</g>
+
+<text class="tech-label" x="400" y="336">{sample_id, use_case_id}</text>
+
+
+<!-- ═══════ SECTION 2: LLM LABELING ═══════ -->
+<rect class="section-bg" x="30" y="386" width="620" height="320" stroke-width="0.5"/>
+<text class="section-title" x="50" y="410">2. LLM LABELING (shared plumbing + custom prompt builder)</text>
+
+<g class="arr"><line x1="505" y1="322" x2="505" y2="434" marker-end="url(#arrow)"/></g>
+<text class="tech-label" x="520" y="430">SQS ReceiveMessage</text>
+
+<g class="box-teal">
+  <rect x="400" y="434" width="210" height="44" rx="8"/>
+  <text class="title" x="505" y="456" text-anchor="middle" dominant-baseline="central">LLM labeler worker</text>
+</g>
+
+<g class="arr"><path d="M400,456 L330,456 L330,334" marker-end="url(#arrow)"/></g>
+<text class="tech-label" x="334" y="400">SELECT payload</text>
+<text class="tech-label" x="334" y="412">FROM samples</text>
+<text class="tech-label" x="334" y="424">WHERE id = $sample_id</text>
+
+<g class="arr"><line x1="505" y1="478" x2="505" y2="504" marker-end="url(#arrow)"/></g>
+
+<g class="box-gray">
+  <rect x="400" y="504" width="210" height="36" rx="8"/>
+  <text class="sub" x="505" y="522" text-anchor="middle" dominant-baseline="central">Registry: labeler_config</text>
+</g>
+
+<text class="tech-label" x="80" y="520">SELECT labeler_config, label_schema</text>
+<text class="tech-label" x="80" y="532">FROM use_cases WHERE id = $uc_id</text>
+
+<g class="arr"><line x1="505" y1="540" x2="505" y2="566" marker-end="url(#arrow)"/></g>
+
+<g class="box-coral">
+  <rect x="400" y="566" width="210" height="36" rx="8"/>
+  <text class="title" x="505" y="584" text-anchor="middle" dominant-baseline="central">Prompt builder (custom)</text>
+</g>
+
+<text class="tech-label" x="80" y="580">PROMPT_BUILDERS[use_case_id]</text>
+<text class="tech-label" x="80" y="592">(payload, label_schema, template)</text>
+
+<g class="arr"><line x1="505" y1="602" x2="505" y2="628" marker-end="url(#arrow)"/></g>
+
+<g class="box-gray">
+  <rect x="400" y="628" width="210" height="36" rx="8"/>
+  <text class="sub" x="505" y="646" text-anchor="middle" dominant-baseline="central">LLM API (Anthropic)</text>
+</g>
+
+<text class="tech-label" x="80" y="642">POST api.anthropic.com/v1/messages</text>
+<text class="tech-label" x="80" y="654">model, temperature from labeler_config</text>
+
+<g class="arr"><path d="M400,646 L280,646 L280,334" marker-end="url(#arrow)"/></g>
+
+<g class="box-teal">
+  <rect x="80" y="628" width="200" height="36" rx="8"/>
+  <text class="title" x="180" y="646" text-anchor="middle" dominant-baseline="central">Postgres: labels</text>
+</g>
+
+<text class="tech-label" x="80" y="678">INSERT INTO labels</text>
+<text class="tech-label" x="80" y="690">(source='llm', label_value JSONB,</text>
+<text class="tech-label" x="80" y="702"> judge_model, judge_prompt_version)</text>
+
+
+<!-- ═══════ SECTION 3: HUMAN ANNOTATION ═══════ -->
+<rect class="section-bg" x="30" y="724" width="620" height="266" stroke-width="0.5"/>
+<text class="section-title" x="50" y="748">3. HUMAN ANNOTATION (pull-based, independent pace)</text>
+
+<g class="box-gray">
+  <rect x="80" y="766" width="100" height="36" rx="8"/>
+  <text class="title" x="130" y="784" text-anchor="middle" dominant-baseline="central">Annotator</text>
+</g>
+
+<g class="arr"><line x1="180" y1="784" x2="260" y2="784" marker-end="url(#arrow)"/></g>
+
+<g class="box-purple">
+  <rect x="260" y="766" width="160" height="36" rx="8"/>
+  <text class="title" x="340" y="784" text-anchor="middle" dominant-baseline="central">Annotation UI</text>
+</g>
+
+<text class="tech-label" x="436" y="778">Framework loads</text>
+<text class="tech-label" x="436" y="790">RENDERER_REGISTRY[uc_id]</text>
+
+<g class="arr"><line x1="340" y1="802" x2="340" y2="830" marker-end="url(#arrow)"/></g>
+<text class="tech-label" x="350" y="822">HTTPS REST</text>
+
+<g class="box-teal">
+  <rect x="230" y="830" width="220" height="44" rx="8"/>
+  <text class="title" x="340" y="846" text-anchor="middle" dominant-baseline="central">GT UI service (FastAPI)</text>
+  <text class="sub" x="340" y="864" text-anchor="middle" dominant-baseline="central">Shared routes, opaque JSONB</text>
+</g>
+
+<g class="arr"><path d="M230,852 L130,852 L130,334" marker-end="url(#arrow)"/></g>
+
+<text class="tech-label" x="56" y="888">GET /queue → SELECT s.payload, l.label_value</text>
+<text class="tech-label" x="56" y="900">FROM samples s LEFT JOIN labels l</text>
+<text class="tech-label" x="56" y="912">WHERE review_status = 'pending'</text>
+
+<g class="arr"><path d="M450,852 L560,852 L560,664" marker-end="url(#arrow)"/></g>
+
+<text class="tech-label" x="436" y="894">POST /labels → INSERT INTO labels</text>
+<text class="tech-label" x="436" y="906">(source='human', label_value JSONB)</text>
+<text class="tech-label" x="436" y="918">UPDATE samples SET review_status='reviewed'</text>
+<text class="tech-label" x="436" y="934">In transaction. API never parses JSONB.</text>
+
+
+<!-- ═══════ SECTION 4: EVALUATION ═══════ -->
+<rect class="section-bg" x="30" y="1008" width="620" height="530" stroke-width="0.5"/>
+<text class="section-title" x="50" y="1032">4. EVALUATION (shared plumbing + custom extractors + metrics)</text>
+
+<g class="box-gray">
+  <rect x="80" y="1050" width="180" height="36" rx="8"/>
+  <text class="title" x="170" y="1068" text-anchor="middle" dominant-baseline="central">EventBridge daily cron</text>
+</g>
+
+<g class="box-purple">
+  <rect x="360" y="1050" width="180" height="36" rx="8"/>
+  <text class="title" x="450" y="1068" text-anchor="middle" dominant-baseline="central">Dashboard UI</text>
+</g>
+
+<text class="tech-label" x="280" y="1062">POST /evaluations/batch-trigger</text>
+<text class="tech-label" x="280" y="1074">or user: POST /evaluations {range}</text>
+
+<g class="arr"><line x1="170" y1="1086" x2="170" y2="1116" marker-end="url(#arrow)"/></g>
+<g class="arr"><line x1="450" y1="1086" x2="450" y2="1096" marker-end="url(#arrow)"/></g>
+<g class="arr"><path d="M450,1096 L450,1106 L260,1106 L260,1116" marker-end="url(#arrow)"/></g>
+
+<g class="box-teal">
+  <rect x="80" y="1116" width="340" height="44" rx="8"/>
+  <text class="title" x="250" y="1132" text-anchor="middle" dominant-baseline="central">Evaluation planner API (FastAPI)</text>
+  <text class="sub" x="250" y="1150" text-anchor="middle" dominant-baseline="central">Creates eval_runs, returns 202 {run_id}</text>
+</g>
+
+<text class="tech-label" x="436" y="1130">INSERT INTO eval_runs</text>
+<text class="tech-label" x="436" y="1142">(status='pending', range, trigger_type)</text>
+
+<g class="arr"><line x1="250" y1="1160" x2="250" y2="1190" marker-end="url(#arrow)"/></g>
+
+<g class="box-teal">
+  <rect x="120" y="1190" width="260" height="44" rx="8"/>
+  <text class="title" x="250" y="1206" text-anchor="middle" dominant-baseline="central">Evaluator worker (ECS)</text>
+  <text class="sub" x="250" y="1224" text-anchor="middle" dominant-baseline="central">Cursor-based, batched processing</text>
+</g>
+
+<text class="tech-label" x="400" y="1200">UPDATE eval_runs SET status='running'</text>
+<text class="tech-label" x="400" y="1212">WHERE id = (SELECT ... FOR UPDATE SKIP LOCKED)</text>
+
+<g class="arr"><line x1="250" y1="1234" x2="250" y2="1264" marker-end="url(#arrow)"/></g>
+
+<g class="box-gray">
+  <rect x="60" y="1264" width="560" height="36" rx="8"/>
+  <text class="sub" x="340" y="1282" text-anchor="middle" dominant-baseline="central">SELECT s.payload, l.label_value FROM samples s JOIN labels l WHERE date range AND reviewed</text>
+</g>
+
+<g class="arr"><line x1="340" y1="1300" x2="340" y2="1330" marker-end="url(#arrow)"/></g>
+
+<g class="box-coral">
+  <rect x="210" y="1330" width="260" height="36" rx="8"/>
+  <text class="title" x="340" y="1348" text-anchor="middle" dominant-baseline="central">Metric extractor (custom)</text>
+</g>
+
+<text class="tech-label" x="60" y="1344">EXTRACTORS[use_case_id]</text>
+<text class="tech-label" x="60" y="1356">.extract_prediction(payload)</text>
+<text class="tech-label" x="60" y="1368">.extract_ground_truth(label_value)</text>
+
+<g class="arr"><line x1="340" y1="1366" x2="340" y2="1396" marker-end="url(#arrow)"/></g>
+
+<g class="box-teal">
+  <rect x="210" y="1396" width="260" height="36" rx="8"/>
+  <text class="title" x="340" y="1414" text-anchor="middle" dominant-baseline="central">Metric plugins (shared + custom)</text>
+</g>
+
+<text class="tech-label" x="60" y="1406">for name in metrics_enabled:</text>
+<text class="tech-label" x="60" y="1418">  plugin = instantiate_metric(name)</text>
+<text class="tech-label" x="60" y="1430">  result = plugin.evaluate(preds, gts)</text>
+
+<g class="arr"><path d="M270,1432 L270,1456 L150,1456 L150,1476" marker-end="url(#arrow)"/></g>
+<g class="arr"><path d="M340,1432 L340,1476" marker-end="url(#arrow)"/></g>
+<g class="arr"><path d="M410,1432 L410,1456 L530,1456 L530,1476" marker-end="url(#arrow)"/></g>
+
+<g class="box-teal">
+  <rect x="60" y="1476" width="180" height="36" rx="8"/>
+  <text class="sub" x="150" y="1494" text-anchor="middle" dominant-baseline="central">metric_aggregates</text>
+</g>
+<g class="box-teal">
+  <rect x="250" y="1476" width="180" height="36" rx="8"/>
+  <text class="sub" x="340" y="1494" text-anchor="middle" dominant-baseline="central">metric_slices</text>
+</g>
+<g class="box-teal">
+  <rect x="440" y="1476" width="180" height="36" rx="8"/>
+  <text class="sub" x="530" y="1494" text-anchor="middle" dominant-baseline="central">sample_scores</text>
+</g>
+
+<text class="tech-label" x="60" y="1526">name, metric_type,</text>
+<text class="tech-label" x="60" y="1538">scalar_value, detail JSONB</text>
+<text class="tech-label" x="260" y="1526">slice_key, slice_value,</text>
+<text class="tech-label" x="260" y="1538">scalar_value, sample_count</text>
+<text class="tech-label" x="450" y="1526">prediction, ground_truth,</text>
+<text class="tech-label" x="450" y="1538">is_correct, score_detail</text>
+
+
+<!-- ═══════ SECTION 5: DASHBOARD ═══════ -->
+<rect class="section-bg" x="30" y="1556" width="620" height="440" stroke-width="0.5"/>
+<text class="section-title" x="50" y="1580">5. DASHBOARD (fully shared, renders any use case)</text>
+
+<g class="box-gray">
+  <rect x="80" y="1598" width="100" height="36" rx="8"/>
+  <text class="title" x="130" y="1616" text-anchor="middle" dominant-baseline="central">Analyst</text>
+</g>
+
+<g class="arr"><line x1="180" y1="1616" x2="260" y2="1616" marker-end="url(#arrow)"/></g>
+
+<g class="box-purple">
+  <rect x="260" y="1598" width="200" height="36" rx="8"/>
+  <text class="title" x="360" y="1616" text-anchor="middle" dominant-baseline="central">Dashboard UI (React)</text>
+</g>
+
+<text class="tech-label" x="476" y="1610">Generic chart renderer</text>
+<text class="tech-label" x="476" y="1622">Renders by metric_type</text>
+
+<g class="arr"><line x1="360" y1="1634" x2="360" y2="1664" marker-end="url(#arrow)"/></g>
+
+<g class="box-teal">
+  <rect x="240" y="1664" width="240" height="44" rx="8"/>
+  <text class="title" x="360" y="1680" text-anchor="middle" dominant-baseline="central">Dashboard API (FastAPI)</text>
+  <text class="sub" x="360" y="1698" text-anchor="middle" dominant-baseline="central">Shared routes, never parses JSONB</text>
+</g>
+
+<text class="tech-label" x="56" y="1730">Endpoints and their SQL queries:</text>
+
+<text class="tech-label" x="56" y="1752">GET /use-cases</text>
+<text class="tech-label" x="56" y="1764">  → SELECT id, name, task_type FROM use_cases WHERE is_active</text>
+
+<text class="tech-label" x="56" y="1784">GET /use-cases/{id}/runs</text>
+<text class="tech-label" x="56" y="1796">  → SELECT * FROM eval_runs WHERE use_case_id = $1 ORDER BY created_at DESC</text>
+
+<text class="tech-label" x="56" y="1816">GET /use-cases/{id}/runs/{run_id}/metrics</text>
+<text class="tech-label" x="56" y="1828">  → SELECT metric_name, metric_type, scalar_value, detail</text>
+<text class="tech-label" x="56" y="1840">    FROM metric_aggregates WHERE run_id = $1</text>
+
+<text class="tech-label" x="56" y="1860">GET /use-cases/{id}/metrics/{name}/trend?last_n=30</text>
+<text class="tech-label" x="56" y="1872">  → SELECT ma.scalar_value, er.range_end</text>
+<text class="tech-label" x="56" y="1884">    FROM metric_aggregates ma JOIN eval_runs er ON er.id = ma.run_id</text>
+<text class="tech-label" x="56" y="1896">    WHERE metric_name = $1 AND er.status = 'completed'</text>
+<text class="tech-label" x="56" y="1908">    ORDER BY er.completed_at DESC LIMIT 30</text>
+
+<text class="tech-label" x="56" y="1928">GET /use-cases/{id}/runs/{run_id}/slices?metric_name=X</text>
+<text class="tech-label" x="56" y="1940">  → SELECT slice_key, slice_value, scalar_value, sample_count</text>
+<text class="tech-label" x="56" y="1952">    FROM metric_slices WHERE run_id = $1 AND metric_name = $2</text>
+
+<text class="tech-label" x="56" y="1972">GET /use-cases/{id}/runs/{run_id}/samples?is_correct=false</text>
+<text class="tech-label" x="56" y="1984">  → SELECT ss.*, s.payload FROM sample_scores ss JOIN samples s</text>
+<text class="tech-label" x="56" y="1996">    ON s.id = ss.sample_id WHERE ss.run_id = $1 AND is_correct = FALSE</text>
+
+
+<!-- ═══════ SECTION 6: CONNECTIONS SUMMARY ═══════ -->
+<rect class="section-bg" x="30" y="2020" width="620" height="164" stroke-width="0.5"/>
+<text class="section-title" x="50" y="2044">CONNECTION SUMMARY — 9 connection types</text>
+
+<text class="tech-label" x="56" y="2064">1. EventBridge → Glue job          Glue StartJobRun                    CUSTOM: the job itself</text>
+<text class="tech-label" x="56" y="2078">2. Glue job → Postgres samples      SQL INSERT (payload JSONB)           CUSTOM: payload shape</text>
+<text class="tech-label" x="56" y="2092">3. Glue job → SQS labeling queue    SQS SendMessage                      SHARED: fixed message format</text>
+<text class="tech-label" x="56" y="2106">4. SQS → LLM labeler → LLM API     SQS + HTTPS                          CUSTOM: PROMPT_BUILDERS[uc_id]</text>
+<text class="tech-label" x="56" y="2120">5. LLM labeler → Postgres labels    SQL INSERT (label_value JSONB)       SHARED: fixed write path</text>
+<text class="tech-label" x="56" y="2134">6. Annotation UI → GT UI svc → PG   HTTPS REST + SQL                     CUSTOM: RENDERER_REGISTRY[uc_id]</text>
+<text class="tech-label" x="56" y="2148">7. Eval planner → Postgres runs     SQL INSERT                           SHARED: fixed schema</text>
+<text class="tech-label" x="56" y="2162">8. Evaluator → Postgres metrics     SQL SELECT + INSERT                  CUSTOM: EXTRACTORS[uc_id]</text>
+<text class="tech-label" x="56" y="2176">9. Dashboard API → Postgres metrics  SQL SELECT                           SHARED: fully generic</text>
+
+</svg>
+</div>
+</body>
+</html>
